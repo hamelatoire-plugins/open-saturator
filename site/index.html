@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open Saturator: a free saturation and distortion plugin</title>
+  <meta name="description" content="A free, open-source saturation and distortion plugin with six curves and oversampling, in VST3 and CLAP formats for Windows, macOS and Linux, and as an Audio Unit on macOS.">
+  <meta property="og:title" content="Open Saturator">
+  <meta property="og:description" content="A free, open-source saturation and distortion plugin with six curves and oversampling, in VST3 and CLAP formats for Windows, macOS and Linux, and as an Audio Unit on macOS.">
+  <meta property="og:image" content="screenshots/plugin-saturator.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="wrap top">
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>Open Saturator</a>
+    <nav>
+      <a class="hub" href="https://hamelatoire-plugins.github.io/">&larr; All plugins</a>
+      <a href="#features">Features</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/hamelatoire-plugins/open-saturator">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap hero">
+      <div>
+        <h1>Open Saturator</h1>
+        <p class="lede">A free saturator that runs as a plugin in your DAW, in the style of a
+          stock DAW saturator. Six curves from warm tube to wavefolding, emphasis to saturate just
+          the lows or the highs, and oversampling to keep it clean, with the transfer curve and its
+          harmonics drawn live.</p>
+        <ul class="tags">
+          <li>VST3</li>
+          <li>CLAP</li>
+          <li>Audio Unit</li>
+          <li>Windows</li>
+          <li>macOS</li>
+          <li>Linux</li>
+          <li>Free and open source (GPL)</li>
+        </ul>
+        <div class="actions">
+          <a class="button primary" href="#download">Download</a>
+          <a class="button" href="https://github.com/hamelatoire-plugins/open-saturator">Source on GitHub</a>
+        </div>
+      </div>
+      <figure class="shot">
+        <img src="screenshots/plugin-saturator.png" width="1380" height="840"
+             alt="The saturator on the Tube curve with a little bias: the lopsided transfer curve, its even and odd harmonics, and input and output meters">
+        <figcaption>The Tube curve with bias: even harmonics in green, odd in orange</figcaption>
+      </figure>
+    </div>
+
+    <section id="features">
+      <div class="wrap">
+        <h2>What it does</h2>
+        <p class="sub">Adds warmth, grit or fuzz, from a gentle glow to folded-over chaos.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>Six curves</h3>
+            <p>Soft, Hard clip, Tube, Tape, Foldback and Sine Fold. Switching between them crossfades instead of clicking.</p>
+          </div>
+          <div class="card">
+            <h3>Drive and bias</h3>
+            <p>Up to 36&nbsp;dB of drive, and a bias that makes any curve lopsided for warm even harmonics.</p>
+          </div>
+          <div class="card">
+            <h3>Lows or highs</h3>
+            <p>Emphasis tilts the signal by up to &plusmn;18&nbsp;dB into the curve and back out, so the lows or the highs distort while clean parts keep their tone.</p>
+          </div>
+          <div class="card">
+            <h3>Oversampling</h3>
+            <p>1x, 2x, 4x or 8x with linear-phase filters to keep aliasing down. The latency is reported to your DAW.</p>
+          </div>
+          <div class="card">
+            <h3>See the curve</h3>
+            <p>The transfer curve updates live with the input level on it, beside the harmonics it adds and input and output meters.</p>
+          </div>
+          <div class="card">
+            <h3>Auto gain and mix</h3>
+            <p>Auto gain keeps the level steady as you drive harder. Output gain and a dry/wet mix that stays in phase for parallel saturation.</p>
+          </div>
+          <div class="card">
+            <h3>DC filter</h3>
+            <p>Takes out the offset lopsided curves leave, and every control glides smoothly under automation.</p>
+          </div>
+          <div class="card">
+            <h3>Free, for good</h3>
+            <p>Licensed GPL-3.0-or-later. Read it, build it, change it.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="formats">
+      <div class="wrap">
+        <h2>Formats</h2>
+        <p class="sub">All three formats run the same saturator.</p>
+        <div class="grid">
+          <div class="card">
+            <h3>VST3</h3>
+            <p>For most DAWs: Ableton Live, Cubase, Studio One, Reaper, FL Studio, Bitwig and more.</p>
+          </div>
+          <div class="card">
+            <h3>CLAP</h3>
+            <p>For DAWs with CLAP support, such as Bitwig, Reaper and Studio One.</p>
+          </div>
+          <div class="card">
+            <h3>Audio Unit</h3>
+            <p>For Logic Pro and GarageBand on macOS, which only load Audio Units.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <h2>Download</h2>
+        <p class="sub">Every download comes from the
+          <a href="https://github.com/hamelatoire-plugins/open-saturator/releases/latest">latest release on GitHub</a>.</p>
+
+        <!--
+          Each link with data-asset points at releases/latest/download/<asset>, so it works with
+          no script. download.js checks the latest release: if there isn't one, the links fall
+          back to the releases page; if there is, links to files it doesn't have are hidden, and
+          links with data-asset-pattern (file names that carry the version) are filled in.
+          A link with data-fallback stays, pointing at the latest release page, when the file
+          isn't found.
+        -->
+        <div class="grid">
+          <div class="card platform">
+            <h3>Windows <small>64-bit</small></h3>
+            <ul class="files">
+              <li>
+                <a data-asset-pattern="-windows-setup\.exe$" data-fallback
+                   href="https://github.com/hamelatoire-plugins/open-saturator/releases/latest">
+                  <strong>Installer</strong><span>Installs the VST3 and CLAP plugins</span></a>
+              </li>
+              <li>
+                <a data-asset="open-saturator-plugins-windows.zip"
+                   href="https://github.com/hamelatoire-plugins/open-saturator/releases/latest/download/open-saturator-plugins-windows.zip">
+                  <strong>VST3 and CLAP</strong><span>open-saturator-plugins-windows.zip</span></a>
+              </li>
+            </ul>
+          </div>
+          <div class="card platform">
+            <h3>macOS <small>Apple Silicon and Intel</small></h3>
+            <ul class="files">
+              <li>
+                <a data-asset="open-saturator-plugins-macos-universal.zip"
+                   href="https://github.com/hamelatoire-plugins/open-saturator/releases/latest/download/open-saturator-plugins-macos-universal.zip">
+                  <strong>VST3, CLAP and Audio Unit</strong><span>open-saturator-plugins-macos-universal.zip</span></a>
+              </li>
+            </ul>
+          </div>
+          <div class="card platform">
+            <h3>Linux <small>x86-64</small></h3>
+            <ul class="files">
+              <li>
+                <a data-asset="open-saturator-plugins-linux.zip"
+                   href="https://github.com/hamelatoire-plugins/open-saturator/releases/latest/download/open-saturator-plugins-linux.zip">
+                  <strong>VST3 and CLAP</strong><span>open-saturator-plugins-linux.zip</span></a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="release-note" id="release-note">Can't find your file? See
+          <a href="https://github.com/hamelatoire-plugins/open-saturator/releases">all releases</a>.</p>
+
+        <div class="install">
+          <h3>Installing the plugins</h3>
+          <p>On Windows, the installer puts the plugins in the right folders for you. Otherwise,
+            unzip and copy the <code>.vst3</code> and <code>.clap</code> bundles into your plugin
+            folders, then rescan plugins in your DAW. On macOS, the Audio Unit
+            (<code>.component</code>) goes in <code>~/Library/Audio/Plug-Ins/Components</code>.</p>
+          <table>
+            <thead>
+              <tr><th>System</th><th>VST3</th><th>CLAP</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Windows</td><td><code>C:\Program Files\Common Files\VST3</code></td><td><code>C:\Program Files\Common Files\CLAP</code></td></tr>
+              <tr><td>macOS</td><td><code>~/Library/Audio/Plug-Ins/VST3</code></td><td><code>~/Library/Audio/Plug-Ins/CLAP</code></td></tr>
+              <tr><td>Linux</td><td><code>~/.vst3</code></td><td><code>~/.clap</code></td></tr>
+            </tbody>
+          </table>
+          <p>The macOS builds aren't signed, so macOS blocks them at first. After copying them,
+            clear the quarantine flag with <code>xattr -dr com.apple.quarantine</code> on each
+            bundle.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      Open Saturator is free software under the
+      <a href="https://github.com/hamelatoire-plugins/open-saturator/blob/main/COPYING">GPL-3.0-or-later</a>.
+      Source, issues and build instructions are on
+      <a href="https://github.com/hamelatoire-plugins/open-saturator">GitHub</a>.
+      It's one of the free <a href="https://hamelatoire-plugins.github.io/">Hamelatoire audio plugins</a>.
+      VST is a trademark of Steinberg Media Technologies GmbH.
+    </div>
+  </footer>
+
+  <script src="download.js" defer></script>
+</body>
+</html>
