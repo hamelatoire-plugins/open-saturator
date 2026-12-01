@@ -26,7 +26,7 @@ Check changes to the editor in a host or the standalone, since the tests only co
 - **Real-time safe `process`:** allocate every buffer in `activate()` (the oversampler keeps room for every factor). `assert_process_allocs` fails debug builds that allocate in `process`, so test with a debug build after touching that path.
 - **Smooth changes:** continuous parameters go through nice-plug's smoothers; the curve, the DC filter and the auto gain are crossfaded or glided in `Saturator`. Don't switch any of them abruptly.
 - **Latency matches the filters:** `Oversampler::latency_for` is derived from the tap counts, the plugin reports it, and the dry path is delayed by it. The tests pin the values (0, 39, 45, 48); change them with the filters, never by hand.
-- **Saved identities are permanent:** hosts save the parameter `#[id]`s, the `CurveType` and `OversamplingFactor` variant `#[id]`s, `CLAP_ID`, `VST3_CLASS_ID`, the AU's manufacturer and subtype codes in `au/CMakeLists.txt` (ADR 0010) and the installer's `AppId` (ADR 0009). Renaming one breaks every saved session or install, so add new ones beside the old ones.
+- **Saved identities are permanent:** hosts save the parameter `#[id]`s, the `CurveType` and `OversamplingFactor` variant `#[id]`s, `CLAP_ID`, `VST3_CLASS_ID`, the AU's manufacturer and subtype codes in `au/CMakeLists.txt` (ADR 0010), the installer's `AppId` (ADR 0009) and the macOS package identifiers (ADR 0012). Renaming one breaks every saved session or install, so add new ones beside the old ones.
 - **GPL-3.0-or-later:** the project's licence (ADR 0002). A new dependency needs a GPL-compatible licence.
 
 ## Pull requests
