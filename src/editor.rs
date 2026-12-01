@@ -28,7 +28,10 @@ const METER_FLOOR_DB: f32 = -60.0;
 const METER_TOP_DB: f32 = 6.0;
 /// The level the harmonics are shown at when nothing is playing.
 const IDLE_LEVEL_DB: f32 = -6.0;
-const STRIP_HEIGHT: f32 = 66.0;
+/// The controls under the graphs: two rows in the simple view, three in the advanced one. The
+/// window stays the same size, so the graphs take the height the simple view gives up.
+const SIMPLE_STRIP_HEIGHT: f32 = 66.0;
+const ADVANCED_STRIP_HEIGHT: f32 = 102.0;
 
 /// The window's size when it first opens.
 const WINDOW_SIZE: LogicalSize<f32> = LogicalSize::new(920.0, 560.0);
@@ -122,10 +125,12 @@ impl NiceEguiApp for SaturatorEditor {
             .min_size(Vec2::new(MIN_SIZE.width, MIN_SIZE.height))
             .show(ui, |ui| {
                 egui::Frame::default().inner_margin(10.0).show(ui, |ui| {
-                    top_bar(ui, gui, setter, params);
+                    let advanced = params.advanced_view.load(Ordering::Relaxed);
+                    top_bar(ui, gui, setter, params, advanced);
                     ui.add_space(8.0);
                     let full = ui.available_rect_before_wrap();
-                    let main_bottom = full.bottom() - STRIP_HEIGHT - 8.0;
+                    let strip_height = if advanced { ADVANCED_STRIP_HEIGHT } else { SIMPLE_STRIP_HEIGHT };
+                    let main_bottom = full.bottom() - strip_height - 8.0;
                     let curve_size = (main_bottom - full.top()).min(full.width() * 0.45);
                     let curve_rect = Rect::from_min_size(full.min, Vec2::splat(curve_size));
                     let meter_rect = Rect::from_min_max(
@@ -144,7 +149,7 @@ impl NiceEguiApp for SaturatorEditor {
                     transfer_curve(ui, curve_rect, params, level);
                     harmonic_view(ui, harmonic_rect, params, level);
                     meters(ui, meter_rect, state);
-                    controls(ui, strip_rect, setter, params);
+                    controls(ui, strip_rect, setter, params, advanced);
                     ui.allocate_rect(full, Sense::hover());
                 });
             });
@@ -157,10 +162,19 @@ fn set<P: Param>(setter: &ParamSetter, param: &P, value: P::Plain) {
     setter.end_set_parameter(param);
 }
 
-fn top_bar(ui: &mut egui::Ui, gui: &GuiContext, setter: &ParamSetter, params: &SaturatorParams) {
+fn top_bar(ui: &mut egui::Ui, gui: &GuiContext, setter: &ParamSetter, params: &SaturatorParams, advanced: bool) {
     ui.horizontal(|ui| {
         ui.label(RichText::new("OPEN SATURATOR").size(17.0).strong().color(Color32::from_gray(230)));
-        ui.add_space(12.0);
+        ui.add_space(16.0);
+        for (text, value, hover) in [
+            ("SIMPLE", false, "The main controls only. The hidden ones keep working as set"),
+            ("ADVANCED", true, "Every control: bias, emphasis, the DC filter and oversampling"),
+        ] {
+            if ui.add_sized([84.0, 22.0], egui::Button::selectable(advanced == value, text)).on_hover_text(hover).clicked() {
+                params.advanced_view.store(value, Ordering::Relaxed);
+            }
+        }
+        ui.add_space(16.0);
         ui.label(RichText::new("Preset").color(LABEL));
         let selected = current(params);
         egui::ComboBox::from_id_salt("preset")
@@ -176,33 +190,42 @@ fn top_bar(ui: &mut egui::Ui, gui: &GuiContext, setter: &ParamSetter, params: &S
             })
             .response
             .on_hover_text(selected.map_or("Settings of your own: pick a factory preset to start from", |p| p.description));
-        ui.add_space(12.0);
-        let current = params.curve.value();
-        for i in 0..CurveType::variants().len() {
-            let option = CurveType::from_index(i);
-            let text = RichText::new(CurveType::variants()[i]).size(13.0);
-            if ui.selectable_label(option == current, text).clicked() {
-                set(setter, &params.curve, option);
-            }
-        }
 
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let current = params.oversampling.value();
-            egui::ComboBox::from_id_salt("oversampling")
-                .width(110.0)
-                .selected_text(format!("Oversampling {}", OversamplingFactor::variants()[current.to_index()]))
-                .show_ui(ui, |ui| {
-                    for i in 0..OversamplingFactor::variants().len() {
-                        let option = OversamplingFactor::from_index(i);
-                        if ui.selectable_label(option == current, OversamplingFactor::variants()[i]).clicked() {
-                            set(setter, &params.oversampling, option);
+            if advanced {
+                let current = params.oversampling.value();
+                egui::ComboBox::from_id_salt("oversampling")
+                    .width(110.0)
+                    .selected_text(format!("Oversampling {}", OversamplingFactor::variants()[current.to_index()]))
+                    .show_ui(ui, |ui| {
+                        for i in 0..OversamplingFactor::variants().len() {
+                            let option = OversamplingFactor::from_index(i);
+                            if ui.selectable_label(option == current, OversamplingFactor::variants()[i]).clicked() {
+                                set(setter, &params.oversampling, option);
+                            }
                         }
-                    }
-                })
-                .response
-                .on_hover_text("Runs the curve at a higher rate to keep aliasing down, at the cost of a little latency and CPU");
+                    })
+                    .response
+                    .on_hover_text("Runs the curve at a higher rate to keep aliasing down, at the cost of a little latency and CPU");
+            } else {
+                hidden_warning(ui, params);
+            }
         });
     });
+}
+
+/// In the simple view, names the controls it hides that are still shaping the sound. Clicking
+/// it opens the advanced view.
+fn hidden_warning(ui: &mut egui::Ui, params: &SaturatorParams) {
+    let hidden = params.hidden_changes();
+    if hidden.is_empty() {
+        return;
+    }
+    let text = format!("Also set in Advanced: {}", hidden.join(", "));
+    let label = egui::Label::new(RichText::new(text).size(11.0).color(ACCENT)).truncate().sense(Sense::click());
+    if ui.add(label).on_hover_text("These controls are hidden here but still shape the sound. Click to show them").clicked() {
+        params.advanced_view.store(true, Ordering::Relaxed);
+    }
 }
 
 /// The curve as heard: drive, bias, the offset the DC filter takes out, and the auto gain.
@@ -410,10 +433,38 @@ fn toggle(ui: &mut egui::Ui, setter: &ParamSetter, param: &BoolParam, label: &st
     painter.text(rect.center(), Align2::CENTER_CENTER, label, FontId::proportional(12.0), text);
 }
 
-fn controls(ui: &mut egui::Ui, rect: Rect, setter: &ParamSetter, params: &SaturatorParams) {
+/// A button drawn like the switches, for picking one of several options.
+fn option_button(ui: &mut egui::Ui, id: egui::Id, selected: bool, label: &str, hover: &str, rect: Rect) -> bool {
+    let response = ui.interact(rect, id, Sense::click()).on_hover_text(hover);
+    let painter = ui.painter();
+    let fill = if selected { ACCENT.gamma_multiply(0.85) } else if response.hovered() { Color32::from_gray(52) } else { Color32::from_gray(40) };
+    painter.rect_filled(rect, 4.0, fill);
+    let text = if selected { Color32::from_gray(20) } else { LABEL };
+    painter.text(rect.center(), Align2::CENTER_CENTER, label, FontId::proportional(13.0), text);
+    response.clicked() && !selected
+}
+
+fn curve_buttons(ui: &mut egui::Ui, setter: &ParamSetter, params: &SaturatorParams, rect: Rect) {
+    let current = params.curve.value();
+    let count = CurveType::variants().len();
+    let width = (rect.width() - 6.0 * (count - 1) as f32) / count as f32;
+    for i in 0..count {
+        let option = CurveType::from_index(i);
+        let button = Rect::from_min_size(Pos2::new(rect.left() + i as f32 * (width + 6.0), rect.top()), Vec2::new(width, rect.height()));
+        let id = egui::Id::unique(("curve", i));
+        if option_button(ui, id, option == current, CurveType::variants()[i], "The shape of the saturation. Switching crossfades", button) {
+            set(setter, &params.curve, option);
+        }
+    }
+}
+
+/// The controls under the graphs. Both views have the curve, drive, output, mix and auto gain;
+/// the advanced view adds bias, emphasis and the DC filter (ADR 0012).
+fn controls(ui: &mut egui::Ui, rect: Rect, setter: &ParamSetter, params: &SaturatorParams, advanced: bool) {
     ui.painter().rect_filled(rect, 6.0, PANEL);
     let inner = rect.shrink(6.0);
-    let row = (inner.height() - 6.0) / 2.0;
+    let rows = if advanced { 3 } else { 2 };
+    let row = (inner.height() - 6.0 * (rows - 1) as f32) / rows as f32;
     let columns = 4;
     let cell = (inner.width() - 6.0 * (columns - 1) as f32) / columns as f32;
     let at = |r: usize, c: usize| {
@@ -422,12 +473,20 @@ fn controls(ui: &mut egui::Ui, rect: Rect, setter: &ParamSetter, params: &Satura
             Vec2::new(cell, row),
         )
     };
-    drag_field(ui, setter, &params.drive, "Drive", at(0, 0));
-    drag_field(ui, setter, &params.bias, "Bias", at(0, 1));
-    drag_field(ui, setter, &params.tilt, "Emphasis", at(0, 2));
-    drag_field(ui, setter, &params.tilt_freq, "Emphasis Freq", at(0, 3));
-    drag_field(ui, setter, &params.output, "Output", at(1, 0));
-    drag_field(ui, setter, &params.mix, "Mix", at(1, 1));
-    toggle(ui, setter, &params.dc_block, "DC Filter", at(1, 2));
-    toggle(ui, setter, &params.auto_gain, "Auto Gain", at(1, 3));
+    curve_buttons(ui, setter, params, Rect::from_min_size(inner.min, Vec2::new(inner.width(), row)));
+    if advanced {
+        drag_field(ui, setter, &params.drive, "Drive", at(1, 0));
+        drag_field(ui, setter, &params.bias, "Bias", at(1, 1));
+        drag_field(ui, setter, &params.tilt, "Emphasis", at(1, 2));
+        drag_field(ui, setter, &params.tilt_freq, "Emphasis Freq", at(1, 3));
+        drag_field(ui, setter, &params.output, "Output", at(2, 0));
+        drag_field(ui, setter, &params.mix, "Mix", at(2, 1));
+        toggle(ui, setter, &params.dc_block, "DC Filter", at(2, 2));
+        toggle(ui, setter, &params.auto_gain, "Auto Gain", at(2, 3));
+    } else {
+        drag_field(ui, setter, &params.drive, "Drive", at(1, 0));
+        drag_field(ui, setter, &params.output, "Output", at(1, 1));
+        drag_field(ui, setter, &params.mix, "Mix", at(1, 2));
+        toggle(ui, setter, &params.auto_gain, "Auto Gain", at(1, 3));
+    }
 }
