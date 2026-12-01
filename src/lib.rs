@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 pub mod dsp;
 mod editor;
+pub mod presets;
 
 use dsp::curves::Curve;
 use dsp::oversampling::Factor;
@@ -390,6 +391,83 @@ nice_export_vst3!(SaturatorPlugin);
 #[cfg(test)]
 mod tests {
     use super::*;
+    use presets::{current, PRESETS};
+
+    fn set_plain<P: Param>(param: &P, value: P::Plain) {
+        // SAFETY: the parameter outlives the call, and nothing else reads it meanwhile.
+        unsafe { param.as_ptr()._internal_set_normalized_value(param.preview_normalized(value)) };
+    }
+
+    /// Sets every parameter the preset sets, as applying it through the host would.
+    fn load(params: &SaturatorParams, preset: &presets::Preset) {
+        for (id, ptr, _) in params.param_map() {
+            unsafe {
+                if let Some(t) = preset.target(&id, ptr) {
+                    ptr._internal_set_normalized_value(t);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn nan_free_through_every_preset() {
+        for preset in &PRESETS {
+            let params = SaturatorParams::default();
+            load(&params, preset);
+            let settings = params.settings();
+            let mut saturator = Saturator::new(48_000.0, Factor::X2, params.curve.value().curve());
+            saturator.update(&settings);
+            saturator.settle();
+            let mut out = Vec::new();
+            for i in 0..48_000 {
+                let t = i as f32 / 48_000.0;
+                let l = 0.6 * (t * 110.0 * std::f32::consts::TAU).sin() + 0.3 * (t * 3_300.0 * std::f32::consts::TAU).sin();
+                let r = 0.8 * (t * 55.0 * std::f32::consts::TAU).sin();
+                let mut frame = [l, r];
+                if i % CONTROL_BLOCK == 0 {
+                    saturator.update(&settings);
+                }
+                saturator.process(&mut frame, &settings);
+                out.extend(frame);
+            }
+            assert!(out.iter().all(|v| v.is_finite() && v.abs() < 8.0), "{}", preset.name);
+            assert!(out.iter().any(|&v| v != 0.0), "{}", preset.name);
+        }
+    }
+
+    #[test]
+    fn presets_name_real_parameters_in_range() {
+        let params = SaturatorParams::default();
+        let map = params.param_map();
+        let mut names: Vec<_> = PRESETS.iter().map(|p| p.name).collect();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), PRESETS.len(), "preset names must be unique");
+        for preset in &PRESETS {
+            for &(id, plain) in preset.values {
+                assert!(!presets::KEPT.contains(&id), "{}: sets kept parameter {id}", preset.name);
+                let (_, ptr, _) = map.iter().find(|(i, _, _)| i == id).unwrap_or_else(|| panic!("{}: no parameter {id}", preset.name));
+                let back = unsafe { ptr.preview_plain(ptr.preview_normalized(plain)) };
+                assert!((back - plain).abs() <= plain.abs() * 1e-3 + 1e-3, "{}: {id} = {plain} comes back as {back}", preset.name);
+            }
+        }
+    }
+
+    #[test]
+    fn an_applied_preset_is_recognised_until_a_knob_moves() {
+        let params = SaturatorParams::default();
+        assert!(current(&params).is_none());
+        for preset in &PRESETS {
+            load(&params, preset);
+            assert_eq!(current(&params).map(|p| p.name), Some(preset.name));
+            // The kept controls don't count.
+            set_plain(&params.output, -6.0);
+            set_plain(&params.oversampling, OversamplingFactor::X8);
+            assert_eq!(current(&params).map(|p| p.name), Some(preset.name));
+        }
+        set_plain(&params.drive, 35.0);
+        assert!(current(&params).is_none());
+    }
 
     #[test]
     fn frequencies_parse_with_or_without_units() {

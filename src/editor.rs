@@ -1,5 +1,6 @@
 use crate::dsp::curves::Curve;
 use crate::dsp::saturator::{auto_gain, harmonics, MAX_CHANNELS};
+use crate::presets::{current, PRESETS};
 use crate::{CurveType, OversamplingFactor, SaturatorParams, Shared};
 use egui::{self, Align2, Color32, FontId, Pos2, Rect, RichText, Sense, Shape, Stroke, Vec2};
 use nice_plug::{context::gui::GuiContext, editor::dpi::LogicalSize, prelude::*};
@@ -31,7 +32,7 @@ const STRIP_HEIGHT: f32 = 66.0;
 
 /// The window's size when it first opens.
 const WINDOW_SIZE: LogicalSize<f32> = LogicalSize::new(920.0, 560.0);
-const MIN_SIZE: LogicalSize<f32> = LogicalSize::new(780.0, 480.0);
+const MIN_SIZE: LogicalSize<f32> = LogicalSize::new(880.0, 480.0);
 
 pub type Editor = EguiEditor<SaturatorEditor>;
 
@@ -121,7 +122,7 @@ impl NiceEguiApp for SaturatorEditor {
             .min_size(Vec2::new(MIN_SIZE.width, MIN_SIZE.height))
             .show(ui, |ui| {
                 egui::Frame::default().inner_margin(10.0).show(ui, |ui| {
-                    top_bar(ui, setter, params);
+                    top_bar(ui, gui, setter, params);
                     ui.add_space(8.0);
                     let full = ui.available_rect_before_wrap();
                     let main_bottom = full.bottom() - STRIP_HEIGHT - 8.0;
@@ -156,10 +157,26 @@ fn set<P: Param>(setter: &ParamSetter, param: &P, value: P::Plain) {
     setter.end_set_parameter(param);
 }
 
-fn top_bar(ui: &mut egui::Ui, setter: &ParamSetter, params: &SaturatorParams) {
+fn top_bar(ui: &mut egui::Ui, gui: &GuiContext, setter: &ParamSetter, params: &SaturatorParams) {
     ui.horizontal(|ui| {
         ui.label(RichText::new("OPEN SATURATOR").size(17.0).strong().color(Color32::from_gray(230)));
-        ui.add_space(16.0);
+        ui.add_space(12.0);
+        ui.label(RichText::new("Preset").color(LABEL));
+        let selected = current(params);
+        egui::ComboBox::from_id_salt("preset")
+            .width(130.0)
+            .selected_text(selected.map_or("Custom", |p| p.name))
+            .show_ui(ui, |ui| {
+                for preset in &PRESETS {
+                    let is = selected.is_some_and(|p| p.name == preset.name);
+                    if ui.selectable_label(is, preset.name).on_hover_text(preset.description).clicked() {
+                        preset.apply(params, gui);
+                    }
+                }
+            })
+            .response
+            .on_hover_text(selected.map_or("Settings of your own: pick a factory preset to start from", |p| p.description));
+        ui.add_space(12.0);
         let current = params.curve.value();
         for i in 0..CurveType::variants().len() {
             let option = CurveType::from_index(i);
@@ -171,13 +188,19 @@ fn top_bar(ui: &mut egui::Ui, setter: &ParamSetter, params: &SaturatorParams) {
 
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             let current = params.oversampling.value();
-            for i in (0..OversamplingFactor::variants().len()).rev() {
-                let option = OversamplingFactor::from_index(i);
-                if ui.selectable_label(option == current, OversamplingFactor::variants()[i]).clicked() {
-                    set(setter, &params.oversampling, option);
-                }
-            }
-            ui.label(RichText::new("Oversampling").color(LABEL));
+            egui::ComboBox::from_id_salt("oversampling")
+                .width(110.0)
+                .selected_text(format!("Oversampling {}", OversamplingFactor::variants()[current.to_index()]))
+                .show_ui(ui, |ui| {
+                    for i in 0..OversamplingFactor::variants().len() {
+                        let option = OversamplingFactor::from_index(i);
+                        if ui.selectable_label(option == current, OversamplingFactor::variants()[i]).clicked() {
+                            set(setter, &params.oversampling, option);
+                        }
+                    }
+                })
+                .response
+                .on_hover_text("Runs the curve at a higher rate to keep aliasing down, at the cost of a little latency and CPU");
         });
     });
 }

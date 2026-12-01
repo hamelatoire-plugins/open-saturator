@@ -4,7 +4,7 @@ A saturation and distortion plugin in the style of a stock DAW saturator, in VST
 formats (plus Audio Unit on macOS), written in Rust with
 [nice-plug](https://codeberg.org/RustAudio/nice-plug) and egui.
 
-<img src="docs/screenshots/plugin-saturator.png" alt="The saturator on the Tube curve with a little bias: the lopsided transfer curve, its even and odd harmonics, and input and output meters" width="780">
+<img src="docs/screenshots/plugin-saturator.png" alt="The saturator on the Tube Vocal preset: the preset menu, the lopsided Tube transfer curve, its even and odd harmonics, and input and output meters" width="780">
 
 - **Six curves:** Soft (`tanh`), Hard clip, Tube (lopsided, with even harmonics), Tape (the
   gentlest knee), Foldback and Sine Fold. Every curve has unity gain for quiet signals, so the
@@ -19,6 +19,10 @@ formats (plus Audio Unit on macOS), written in Rust with
   comb-filters.
 - **Oversampling** at 1x, 2x, 4x or 8x with linear-phase filters, to keep aliasing down. The
   latency (0, 39, 45 or 48 samples) is reported to the host.
+- **Eight factory presets** in the header: Tape Warmth, Tube Vocal, Drum Crunch, Bass Grit,
+  Fuzz, Parallel Harmonics, Master Glue and Wavefolder. Picking one sets every control except
+  the output and the oversampling, through the host so it can be undone, and the menu shows
+  "Custom" once you change a control.
 - **Live transfer curve** with the input level marked on it, a **harmonics view** of what the
   curve adds to a sine at the input level, and input and output meters.
 - Every control is smoothed. Drag the corner to resize the window. Drag a value field up or

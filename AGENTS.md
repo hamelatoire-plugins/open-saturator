@@ -5,7 +5,7 @@ A saturation and distortion plugin (VST3 and CLAP, plus an Audio Unit on macOS) 
 ## Commands
 
 ```sh
-cargo test --lib                      # curve formulas and symmetry, oversampling latency and aliasing, DC filter, auto gain
+cargo test --lib                      # curve formulas and symmetry, oversampling latency and aliasing, DC filter, auto gain, presets
 cargo xtask bundle saturator --release    # target/bundled/<name>.vst3 and .clap
 cargo run --release --bin saturator-standalone -- --input-device ""
 ```
@@ -18,7 +18,8 @@ Check changes to the editor in a host or the standalone, since the tests only co
 - `src/dsp/oversampling.rs`: the half-band FIR cascade and its exact latency (ADR 0004).
 - `src/dsp/filters.rs`: the emphasis tilt (ADR 0005) and the DC blocker.
 - `src/dsp/saturator.rs`: the whole signal path, the curve crossfade, the auto gain and the harmonics the editor shows (ADR 0006). It has no dependency on nice-plug, so the tests drive it directly.
-- `src/lib.rs`: parameters, smoothing and latency reporting. `src/editor.rs`: the transfer curve, harmonics view, meters and controls.
+- `src/presets.rs`: the factory presets, what they keep and how the editor applies and recognises them (ADR 0011).
+- `src/lib.rs`: parameters, smoothing, latency reporting and the preset tests. `src/editor.rs`: the transfer curve, harmonics view, meters and controls.
 
 ## Rules the code depends on
 
