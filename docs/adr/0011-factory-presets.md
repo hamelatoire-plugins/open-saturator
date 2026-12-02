@@ -10,7 +10,7 @@ The header has a preset menu with eight factory presets: Tape Warmth, Tube Vocal
 
 **Presets go through the host.** Picking one sets each parameter with a begin, set and end gesture through the `GuiContext`, the same path as dragging a control. The host records it, so it can be undone and automated, and the plugin's state has nothing preset-specific to save.
 
-**The menu shows "Custom" once a control moves.** The editor shows a preset's name for as long as every non-kept parameter matches it, and "Custom" otherwise. Nothing remembers which preset was picked, so reloading a session shows the right name, and changing the output or the oversampling doesn't drop it.
+**The menu shows "Custom" once a control moves.** The editor shows a preset's name for as long as every non-kept parameter matches it, and "Custom" otherwise. Nothing remembers which factory preset was picked, so reloading a session shows the right name, and changing the output or the oversampling doesn't drop it.
 
 To fit the menu, the oversampling choice in the header became a dropdown, and the window's minimum width went from 780 to 880 so the curve buttons never sit under it.
 
@@ -24,3 +24,4 @@ To fit the menu, the oversampling choice in the header became a dropdown, and th
 
 - Tests check that every preset runs without NaNs, names real parameters with values inside their ranges and unique preset names, and is recognised after it's applied until a non-kept parameter moves.
 - A new parameter's default is what every preset gets, unless a preset lists it.
+- User presets (ADR 0014) sit in the same menu, under the factory presets. Loading one goes through the same kept-parameter rule and the same host gestures, and only the selected user preset's name is saved with the session.
