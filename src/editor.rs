@@ -459,7 +459,7 @@ fn curve_buttons(ui: &mut egui::Ui, setter: &ParamSetter, params: &SaturatorPara
 }
 
 /// The controls under the graphs. Both views have the curve, drive, output, mix and auto gain;
-/// the advanced view adds bias, emphasis and the DC filter (ADR 0012).
+/// the advanced view adds bias, emphasis and the DC filter (ADR 0013).
 fn controls(ui: &mut egui::Ui, rect: Rect, setter: &ParamSetter, params: &SaturatorParams, advanced: bool) {
     ui.painter().rect_filled(rect, 6.0, PANEL);
     let inner = rect.shrink(6.0);

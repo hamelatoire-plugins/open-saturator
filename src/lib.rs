@@ -109,7 +109,7 @@ fn parse_hz(text: &str) -> Option<f32> {
 
 #[derive(Params)]
 pub struct SaturatorParams {
-    /// Whether the editor shows every control or the main ones (ADR 0012). Saved with the
+    /// Whether the editor shows every control or the main ones (ADR 0013). Saved with the
     /// session, but not a parameter, so hosts don't offer it for automation.
     #[persist = "advanced_view"]
     pub advanced_view: Arc<AtomicBool>,
