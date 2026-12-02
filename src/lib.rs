@@ -1,11 +1,12 @@
 use nice_plug::prelude::*;
 use nice_plug_egui::EguiEditorState;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 
 pub mod dsp;
 mod editor;
 pub mod presets;
+pub mod user_presets;
 
 use dsp::curves::Curve;
 use dsp::oversampling::Factor;
@@ -136,6 +137,11 @@ pub struct SaturatorParams {
     /// Changes the latency, so it isn't automatable.
     #[id = "oversampling"]
     pub oversampling: EnumParam<OversamplingFactor>,
+
+    /// The user preset last loaded or saved, so the menu still shows it after the editor or
+    /// the project is reopened (ADR 0014).
+    #[persist = "user-preset"]
+    pub user_preset: Arc<RwLock<String>>,
 }
 
 impl Default for SaturatorParams {
@@ -182,6 +188,7 @@ impl Default for SaturatorParams {
                 .with_value_to_string(formatters::v2s_f32_percentage(0))
                 .with_string_to_value(formatters::s2v_f32_percentage()),
             oversampling: EnumParam::new("Oversampling", OversamplingFactor::X4).non_automatable(),
+            user_preset: Arc::new(RwLock::new(String::new())),
         }
     }
 }
@@ -521,6 +528,17 @@ mod tests {
         assert!(!loaded.advanced_view.load(Ordering::Relaxed));
         loaded.deserialize_fields(&saved);
         assert!(loaded.advanced_view.load(Ordering::Relaxed));
+    }
+
+    #[test]
+    fn the_selected_user_preset_is_saved_with_the_session() {
+        let params = SaturatorParams::default();
+        *params.user_preset.write().unwrap() = "My Drive".to_owned();
+        let saved = params.serialize_fields();
+        let loaded = SaturatorParams::default();
+        assert!(loaded.user_preset.read().unwrap().is_empty());
+        loaded.deserialize_fields(&saved);
+        assert_eq!(loaded.user_preset.read().unwrap().as_str(), "My Drive");
     }
 
     #[test]

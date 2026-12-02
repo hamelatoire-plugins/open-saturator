@@ -28,6 +28,13 @@ the bias, the emphasis and its frequency, the DC filter and the oversampling:
   Fuzz, Parallel Harmonics, Master Glue and Wavefolder. Picking one sets every control except
   the output and the oversampling, through the host so it can be undone, and the menu shows
   "Custom" once you change a control.
+- **User presets**: **Save** the current settings under a name, pick them from the same menu
+  under the factory presets, and **Delete** them. Each is a JSON file you can back up or share,
+  in `Documents\Hamelatoire\Open Saturator\Presets` on Windows,
+  `~/Documents/Hamelatoire/Open Saturator/Presets` on Linux and
+  `~/Library/Audio/Presets/Hamelatoire/Open Saturator/Presets` on macOS; **Folder** opens it. The
+  menu remembers the preset with the project. See
+  [ADR 0014](docs/adr/0014-user-presets.md).
 - **Live transfer curve** with the input level marked on it, a **harmonics view** of what the
   curve adds to a sine at the input level, and input and output meters.
 - **Simple and advanced views:** the simple view hides bias, emphasis, the DC filter and the
@@ -157,7 +164,10 @@ linear round trip at every factor is the input delayed by exactly the reported l
 falls with each factor (at +18 dB into Soft: -10.8 dB at 1x, -18.1 at 2x, -45.9 at 4x and
 -65.6 at 8x, relative to the fundamental). They also check that the DC filter removes the bias
 offset, that emphasis and de-emphasis cancel, that auto gain holds a -12 dBFS sine within 1 dB
-at any drive, and that a change of curve crossfades rather than jumps.
+at any drive, and that a change of curve crossfades rather than jumps. For user presets, they
+check that a saved preset loads back to the same values, that kept parameters are left alone,
+that unknown and missing parameters and bad files are handled, that file names are safe, and
+that the selected preset's name is saved with the session.
 
 ## Releases
 
