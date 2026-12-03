@@ -150,6 +150,28 @@ To build the package yourself on a Mac, bundle the plugin and the Audio Unit as 
 `./installer/macos/build.sh`. It writes the package to `target/installer/`. See
 [ADR 0012](docs/adr/0012-macos-installer-with-pkgbuild.md).
 
+### Installing on Linux with the packages
+
+Download the package for your distribution from the
+[latest release](https://github.com/hamelatoire-plugins/open-saturator/releases/latest):
+
+```sh
+sudo apt install ./open-saturator-<version>-linux-amd64.deb        # Debian and Ubuntu
+sudo dnf install ./open-saturator-<version>-linux-x86_64.rpm       # Fedora
+sudo pacman -U ./open-saturator-<version>-linux-x86_64.pkg.tar.zst # Arch
+```
+
+The packages install the plugin system-wide, to `/usr/lib/vst3/OpenSaturator.vst3` and
+`/usr/lib/clap/OpenSaturator.clap`, so every user sees it. They need root, and aren't signed yet.
+Remove it with `sudo apt remove open-saturator`, `sudo dnf remove open-saturator` or
+`sudo pacman -R open-saturator`. Without root, copy the bundles from the zip into `~/.vst3` and
+`~/.clap` instead. If you did that before, delete the copy so your host doesn't list it twice.
+
+To build a package yourself, bundle the plugin, then run `./installer/linux/build.sh`. It writes
+the packages it can to `target/installer/`: `.deb` needs `dpkg-deb`, `.rpm` needs `rpmbuild`, and
+the Arch package needs `makepkg` run as a normal user. See
+[ADR 0015](docs/adr/0015-linux-packages.md).
+
 ## Tests
 
 ```sh
@@ -181,8 +203,8 @@ label to the pull request before merging it:
 | `release:major` | 0.1.4 → 1.0.0   |
 
 A merge without one of these labels publishes nothing. The release has the VST3 and CLAP
-bundles for Windows, Linux and macOS attached, the Audio Unit in the macOS zip, and the Windows and macOS
-installers. To publish a specific version, push a tag such as `v0.2.0`. See
+bundles for Windows, Linux and macOS attached, the Audio Unit in the macOS zip, the Windows and macOS
+installers and the Linux packages. To publish a specific version, push a tag such as `v0.2.0`. See
 [ADR 0008](docs/adr/0008-release-label-on-the-pull-request.md).
 
 After a release, run `/update-website` in Claude Code. The skill in

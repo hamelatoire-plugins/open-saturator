@@ -20,6 +20,7 @@ Check changes to the editor in a host or the standalone, since the tests only co
 - `src/dsp/saturator.rs`: the whole signal path, the curve crossfade, the auto gain and the harmonics the editor shows (ADR 0006). It has no dependency on nice-plug, so the tests drive it directly.
 - `src/presets.rs`: the factory presets, what they keep and how the editor applies and recognises them (ADR 0011).
 - `src/user_presets.rs`: user presets as JSON files, with the menu's Save, Delete and Folder (ADR 0014). It's copied unchanged from Open Lo-fi, so a fix here goes to every plugin; keep plugin-specific code out of it.
+- `installer/linux/build.sh`: the Linux packages (.deb, .rpm and Arch) that install the plugins to `/usr/lib/vst3` and `/usr/lib/clap` (ADR 0015).
 - `src/lib.rs`: parameters, smoothing, latency reporting and the preset tests. `src/editor.rs`: the transfer curve, harmonics view, meters and controls, with the simple and advanced views (ADR 0013). A new control goes in one view or the other; an advanced-only one also goes in `SaturatorParams::hidden_changes`.
 
 ## Rules the code depends on
